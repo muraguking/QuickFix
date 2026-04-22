@@ -1,0 +1,9 @@
+{
+  "name": "Quick Fix",
+  "description": "Real-time AI diagnostics for household, tech, and car problems using multimodal analysis.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

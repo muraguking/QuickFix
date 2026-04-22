@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quick Fix - AI Troubleshooter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Fix for "Cannot set property fetch of #<Window> which has only a getter"
+      // This happens when some libraries (like node-fetch polyfills) try to assign to window.fetch
+      (function() {
+        const originalFetch = window.fetch;
+        try {
+          Object.defineProperty(window, 'fetch', {
+            value: originalFetch,
+            writable: true,
+            configurable: true,
+            enumerable: true
+          });
+        } catch (e) {
+          console.warn('Could not make fetch writable:', e);
+        }
+      })();
+
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              // White Cream, Green, and Black Palette
+              primary: {
+                DEFAULT: '#1B5E20', // Forest Green
+                container: '#C8E6C9', // Light Green Container
+                on: '#FFFFFF',
+                onContainer: '#002106',
+              },
+              secondary: {
+                DEFAULT: '#121212', // Black
+                container: '#E0E0E0', 
+                on: '#FFFFFF',
+                onContainer: '#000000',
+              },
+              tertiary: {
+                DEFAULT: '#2E7D32', // Medium Green
+                container: '#A5D6A7',
+                on: '#FFFFFF',
+                onContainer: '#002E07',
+              },
+              surface: {
+                DEFAULT: '#FDFBF7', // White Cream
+                variant: '#F0EDE4',
+                on: '#121212', // Black text on cream
+                onVariant: '#424242',
+                container: '#F5F2EA',
+                containerLow: '#F9F6EF',
+                containerHigh: '#EBE8DF',
+              },
+              outline: '#757575',
+              outlineVariant: '#BDBDBD',
+              error: {
+                DEFAULT: '#D32F2F',
+                container: '#FFCDD2',
+                on: '#FFFFFF',
+                onContainer: '#330000',
+              },
+              // Dark Mode Tokens
+              dark: {
+                primary: '#81C784',
+                onPrimary: '#00330E',
+                primaryContainer: '#1B5E20',
+                onPrimaryContainer: '#C8E6C9',
+                secondary: '#E0E0E0',
+                onSecondary: '#121212',
+                secondaryContainer: '#424242',
+                onSecondaryContainer: '#FDFBF7',
+                surface: '#121212', // Black background
+                onSurface: '#FDFBF7', // Cream text
+                surfaceVariant: '#2C2C2C',
+                onSurfaceVariant: '#BDBDBD',
+                outline: '#9E9E9E',
+              }
+            },
+            borderRadius: {
+              'm3-xs': '4px',
+              'm3-sm': '8px',
+              'm3-md': '12px',
+              'm3-lg': '16px',
+              'm3-xl': '28px',
+              'm3-full': '9999px',
+            },
+            animation: {
+              'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'spin-slow': 'spin 3s linear infinite',
+            }
+          },
+        },
+      }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease, color 0.3s ease; }
+      ::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      @keyframes scale-up { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      .animate-scale-up { animation: scale-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+      .animate-fade-in { animation: fade-in 0.4s ease-out; }
+    </style>
+    <script>
+      // Global theme applier
+      window.applyTheme = function(theme) {
+        const root = document.documentElement;
+        if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+      };
+
+      // Initial check
+      const savedTheme = localStorage.getItem('theme') || 'system';
+      window.applyTheme(savedTheme);
+
+      // Listen for system changes if system theme is active
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if (localStorage.getItem('theme') === 'system' || !localStorage.getItem('theme')) {
+          window.applyTheme('system');
+        }
+      });
+    </script>
+    <link rel="stylesheet" href="/index.css">
+  </head>
+  <body class="bg-surface text-surface-on dark:bg-dark-surface dark:text-dark-onSurface">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
