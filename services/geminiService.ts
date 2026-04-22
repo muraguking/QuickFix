@@ -61,31 +61,38 @@ const INSTRUCTIONS = {
 };
 
 export const analyzeInput = async (
-  input: string, 
-  inputType: 'image' | 'audio' | 'text',
+  mediaParts: { data: string, type: 'image' | 'audio', mimeType?: string }[],
+  textInput?: string,
   analysisType: AnalysisType = 'repair',
   contextData?: { 
     history?: string; 
     preferences?: string; 
     userNote?: string;
-  },
-  mimeType?: string
+  }
 ): Promise<AnalysisResult> => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const modelId = "gemini-3-flash-preview";
     let parts: any[] = [];
     
-    if (inputType === 'text') {
-      parts.push({ text: input });
-    } else {
+    // Add media parts
+    mediaParts.forEach(part => {
       parts.push({ 
         inlineData: { 
-          mimeType: mimeType || (inputType === 'image' ? 'image/jpeg' : 'audio/pcm;rate=16000'), 
-          data: input 
+          mimeType: part.mimeType || (part.type === 'image' ? 'image/jpeg' : 'audio/pcm;rate=16000'), 
+          data: part.data 
         } 
       });
-      parts.push({ text: `Analyze this ${inputType} input.` });
+    });
+
+    // Add main text input if provided
+    if (textInput) {
+      parts.push({ text: `Analysis request or description: ${textInput}` });
+    }
+
+    // Always add a general prompt if no text is provided but media is
+    if (!textInput && mediaParts.length > 0) {
+      parts.push({ text: `Analyze the provided ${mediaParts.map(m => m.type).join(' and ')} for a ${analysisType} diagnosis.` });
     }
 
     if (contextData) {
@@ -123,7 +130,7 @@ export const analyzeInput = async (
 
 export const askAssistant = async (userQuery: string, context: AnalysisResult): Promise<string> => {
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const contextString = `Current Problem: ${context.title}\nDiagnosis: ${context.description}`;
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",

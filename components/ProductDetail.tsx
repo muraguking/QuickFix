@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Product } from '../types';
 import { ArrowLeft, ShoppingCart, MessageCircle, Star, BadgeCheck, ShieldCheck, ChevronRight, Share2, Heart, CheckCircle } from 'lucide-react';
 
@@ -13,6 +13,41 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onMessag
   const [isLiked, setIsLiked] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const [showToast, setShowToast] = useState(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('liked_products');
+    if (stored) {
+      try {
+        const favorites = JSON.parse(stored) as string[];
+        setIsLiked(favorites.includes(product.id));
+      } catch (e) {
+        console.error("Failed to parse favorites in detail view", e);
+      }
+    }
+  }, [product.id]);
+
+  const toggleLike = () => {
+    const newLikedState = !isLiked;
+    setIsLiked(newLikedState);
+    
+    const stored = localStorage.getItem('liked_products');
+    let favorites: string[] = [];
+    if (stored) {
+      try {
+        favorites = JSON.parse(stored);
+      } catch (e) {}
+    }
+    
+    if (newLikedState) {
+      if (!favorites.includes(product.id)) favorites.push(product.id);
+    } else {
+      favorites = favorites.filter(id => id !== product.id);
+    }
+    
+    localStorage.setItem('liked_products', JSON.stringify(favorites));
+    // Trigger a storage event so other components (Marketplace) can update if they are listening
+    window.dispatchEvent(new Event('storage'));
+  };
 
   const handleAddToCart = () => {
     setAddingToCart(true);
@@ -43,12 +78,12 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product, onBack, onMessag
         </button>
         <div className="flex gap-3 pointer-events-auto">
           <button 
-            onClick={() => setIsLiked(!isLiked)}
-            className="p-3 bg-surface/80 backdrop-blur-md rounded-m3-lg shadow-lg border border-outline/10 text-surface-on active:scale-90 transition-transform"
+            onClick={toggleLike}
+            className="p-3 bg-surface/80 backdrop-blur-md rounded-m3-lg shadow-lg border border-outline/10 text-surface-on pointer-events-auto active:scale-90 transition-transform"
           >
             <Heart size={24} className={isLiked ? "fill-error text-error" : ""} />
           </button>
-          <button className="p-3 bg-surface/80 backdrop-blur-md rounded-m3-lg shadow-lg border border-outline/10 text-surface-on active:scale-90 transition-transform">
+          <button className="p-3 bg-surface/80 backdrop-blur-md rounded-m3-lg shadow-lg border border-outline/10 text-surface-on pointer-events-auto active:scale-90 transition-transform">
             <Share2 size={24} />
           </button>
         </div>

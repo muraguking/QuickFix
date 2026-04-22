@@ -49,7 +49,7 @@ const ResultsView: React.FC<ResultsViewProps> = ({ result, onReset, onContactExp
 
       <div className="relative h-80 bg-surface-variant">
         {previewImage ? <img src={previewImage} alt="Scanned" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-surface-onVariant">No Preview</div>}
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-black/20"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-[#0a1917]/30"></div>
         <button onClick={onReset} className="absolute top-8 left-6 p-2 bg-surface/80 backdrop-blur-md rounded-m3-full shadow-lg border border-outline/20 text-surface-on"><X size={24} /></button>
 
         <div className="absolute bottom-10 left-8 flex gap-2">

@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Product } from '../types';
-import { ArrowLeft, Search, Filter, MessageCircle, ShoppingBag, Check, X, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Search, Filter, MessageCircle, ShoppingBag, Check, X, Sparkles, TrendingUp, Heart } from 'lucide-react';
 
 interface ProductMarketplaceProps {
   onBack: () => void;
@@ -52,11 +52,41 @@ const ProductMarketplace: React.FC<ProductMarketplaceProps> = ({ onBack, onChatW
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedCondition, setSelectedCondition] = useState('All');
   const [showFilters, setShowFilters] = useState(false);
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     searchInputRef.current?.focus();
+    const syncFavorites = () => {
+      const stored = localStorage.getItem('liked_products');
+      if (stored) {
+        try {
+          setFavorites(new Set(JSON.parse(stored)));
+        } catch (e) {
+          console.error("Failed to parse favorites", e);
+        }
+      }
+    };
+
+    syncFavorites();
+    window.addEventListener('storage', syncFavorites);
+    return () => window.removeEventListener('storage', syncFavorites);
   }, []);
+
+  const toggleFavorite = (productId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFavorites(prev => {
+      const next = new Set(prev);
+      if (next.has(productId)) {
+        next.delete(productId);
+      } else {
+        next.add(productId);
+      }
+      localStorage.setItem('liked_products', JSON.stringify(Array.from(next)));
+      window.dispatchEvent(new Event('storage'));
+      return next;
+    });
+  };
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -278,6 +308,16 @@ const ProductMarketplace: React.FC<ProductMarketplaceProps> = ({ onBack, onChatW
                           {product.condition}
                        </span>
                     </div>
+                    <button 
+                      onClick={(e) => toggleFavorite(product.id, e)}
+                      className={`absolute top-3 right-3 p-2 rounded-m3-full backdrop-blur-md transition-all active:scale-90 z-10 ${
+                        favorites.has(product.id) 
+                          ? 'bg-primary text-primary-on shadow-lg' 
+                          : 'bg-surface/80 text-surface-onVariant hover:text-error'
+                      }`}
+                    >
+                       <Heart size={16} fill={favorites.has(product.id) ? "currentColor" : "none"} />
+                    </button>
                  </div>
                  <div className="p-4 flex-1 flex flex-col">
                     <p className="text-[10px] text-primary font-bold uppercase tracking-widest mb-1">{product.category}</p>

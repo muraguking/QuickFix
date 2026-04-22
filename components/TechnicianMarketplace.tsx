@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { Technician, Product, Booking } from '../types';
-import { Star, Video, MapPin, CheckCircle, Loader2, BadgeCheck, ShoppingBag, ChevronRight, MessageCircle, Circle, Navigation, Clock, ShieldCheck, Phone } from 'lucide-react';
+import { Star, Video, MapPin, CheckCircle, Loader2, BadgeCheck, ShoppingBag, ChevronRight, MessageCircle, Circle, Navigation, Clock, ShieldCheck, Phone, Heart } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import PaymentGateway from './PaymentGateway';
@@ -55,6 +55,39 @@ const TechnicianMarketplace: React.FC<TechnicianMarketplaceProps> = ({ onBack, c
   const [showGateway, setShowGateway] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [userLocation, setUserLocation] = useState<{ lat: number, lng: number }>({ lat: 40.7128, lng: -74.0060 });
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const syncFavorites = () => {
+      const stored = localStorage.getItem('liked_experts');
+      if (stored) {
+        try {
+          setFavorites(new Set(JSON.parse(stored)));
+        } catch (e) {
+          console.error("Failed to parse expert favorites", e);
+        }
+      }
+    };
+
+    syncFavorites();
+    window.addEventListener('storage', syncFavorites);
+    return () => window.removeEventListener('storage', syncFavorites);
+  }, []);
+
+  const toggleFavorite = (expertId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFavorites(prev => {
+      const next = new Set(prev);
+      if (next.has(expertId)) {
+        next.delete(expertId);
+      } else {
+        next.add(expertId);
+      }
+      localStorage.setItem('liked_experts', JSON.stringify(Array.from(next)));
+      window.dispatchEvent(new Event('storage'));
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (navigator.geolocation) {
@@ -112,7 +145,14 @@ const TechnicianMarketplace: React.FC<TechnicianMarketplaceProps> = ({ onBack, c
                <ChevronRight className="rotate-180" size={24} />
             </button>
             <h2 className="font-bold text-surface-on">Expert Details</h2>
-            <div className="w-10"></div>
+            <button 
+              onClick={(e) => toggleFavorite(selectedTech.id, e)}
+              className={`p-2 bg-surface-variant rounded-m3-full transition-all active:scale-90 ${
+                favorites.has(selectedTech.id) ? 'text-primary' : 'text-surface-onVariant hover:text-error'
+              }`}
+            >
+               <Heart size={20} fill={favorites.has(selectedTech.id) ? "currentColor" : "none"} />
+            </button>
          </div>
 
          <div className="p-6">
@@ -145,7 +185,7 @@ const TechnicianMarketplace: React.FC<TechnicianMarketplaceProps> = ({ onBack, c
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-10">
-               <button onClick={handleStartChat} className="bg-surface-on text-surface p-4 rounded-m3-xl flex flex-col items-center gap-2 shadow-lg shadow-surface-on/10 active:scale-95 transition-all">
+               <button onClick={handleStartChat} className="bg-[#0a1917] text-white p-4 rounded-m3-xl flex flex-col items-center gap-2 shadow-lg shadow-primary/10 active:scale-95 transition-all">
                   <MessageCircle size={24} />
                   <span className="text-xs font-bold uppercase tracking-widest">Message</span>
                </button>
@@ -331,6 +371,16 @@ const TechnicianMarketplace: React.FC<TechnicianMarketplaceProps> = ({ onBack, c
                 </div>
               </div>
               <div className="flex flex-col items-end gap-1">
+                 <button 
+                  onClick={(e) => toggleFavorite(tech.id, e)}
+                  className={`p-2 rounded-m3-full transition-all active:scale-90 mb-1 ${
+                    favorites.has(tech.id) 
+                      ? 'text-primary scale-110' 
+                      : 'text-surface-onVariant hover:text-error'
+                  }`}
+                 >
+                    <Heart size={18} fill={favorites.has(tech.id) ? "currentColor" : "none"} />
+                 </button>
                  <span className="font-black text-surface-on">${tech.price}</span>
                  <div className="p-2 bg-primary-container text-primary-onContainer rounded-m3-lg group-hover:bg-primary group-hover:text-primary-on transition-colors">
                     <ChevronRight size={16} />

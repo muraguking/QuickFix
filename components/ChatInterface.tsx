@@ -141,16 +141,16 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ session: initialSession, 
     <div className="fixed inset-0 z-50 bg-surface flex flex-col font-sans">
       {/* Calling Overlay */}
       {activeCall && (
-        <div className="fixed inset-0 z-[200] bg-surface-on flex flex-col items-center justify-between py-20 px-6 animate-fade-in">
+        <div className="fixed inset-0 z-[200] bg-[#0a1917] flex flex-col items-center justify-between py-20 px-6 animate-fade-in text-surface">
           <div className="text-center">
-            <div className="w-32 h-32 bg-surface-variant rounded-m3-full mx-auto mb-8 overflow-hidden ring-4 ring-primary/20 relative">
+            <div className="w-32 h-32 bg-surface/5 rounded-m3-full mx-auto mb-8 overflow-hidden ring-4 ring-primary/20 relative">
               <img src={`https://picsum.photos/seed/${session.expertId}/200`} alt="expert" className="w-full h-full object-cover" />
               {callStatus === 'calling' && (
                 <div className="absolute inset-0 border-4 border-primary rounded-full animate-ping opacity-75"></div>
               )}
             </div>
-            <h2 className="text-3xl font-black text-surface tracking-tight mb-2">{session.expertName}</h2>
-            <p className="text-surface/60 font-bold uppercase tracking-widest text-xs">
+            <h2 className="text-3xl font-black text-white tracking-tight mb-2">{session.expertName}</h2>
+            <p className="text-white/40 font-bold uppercase tracking-widest text-xs">
               {callStatus === 'calling' ? 'Calling...' : '00:42'}
             </p>
           </div>
@@ -183,7 +183,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ session: initialSession, 
 
       {/* Location Consent Modal */}
       {showLocationConsent && (
-         <div className="fixed inset-0 z-[100] bg-surface-on/40 backdrop-blur-md flex items-center justify-center p-6">
+         <div className="fixed inset-0 z-[100] bg-[#0a1917]/40 backdrop-blur-md flex items-center justify-center p-6">
             <div className="bg-surface w-full max-w-sm rounded-m3-xl p-8 shadow-2xl animate-scale-up border border-outline/10">
                <div className="w-16 h-16 bg-primary-container text-primary-onContainer rounded-m3-lg flex items-center justify-center mb-6 mx-auto">
                   <MapPin size={32} />
@@ -301,7 +301,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ session: initialSession, 
                      <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in`}>
                          <div className="bg-surface-variant border border-outline/10 p-5 rounded-m3-xl rounded-tr-none flex flex-col gap-4 max-w-[85%] shadow-sm">
                              <div className="flex items-center gap-3">
-                                 <div className={`p-3 ${isVideo ? 'bg-tertiary-container text-tertiary-onContainer' : 'bg-primary-container text-primary-onContainer'} rounded-m3-lg`}>
+                                 <div className="p-3 bg-teal-50 text-teal-600 rounded-m3-lg">
                                     {isVideo ? <Video size={24} /> : <Phone size={24} />}
                                  </div>
                                  <div>
@@ -311,7 +311,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ session: initialSession, 
                              </div>
                              <button 
                                onClick={() => handleSystemAction(isVideo ? 'video-request' : 'call-request')}
-                               className="bg-surface-on text-surface w-full py-3 rounded-m3-lg text-xs font-bold shadow-md active:scale-95 transition-all"
+                               className="bg-[#0a1917] text-white w-full py-3 rounded-m3-lg text-xs font-bold shadow-md active:scale-95 transition-all"
                              >
                                {isVideo ? 'Connect Now' : 'Call Again'}
                              </button>

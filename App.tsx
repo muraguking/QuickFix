@@ -60,20 +60,43 @@ const App: React.FC = () => {
     setMode('home');
   };
 
-  const handleAnalysis = async (dataForAnalysis?: {data: string, type: 'image'|'audio'}, userNote: string = '') => {
+  const handleAnalysis = async (dataForAnalysis?: {data: string, type: 'image'|'audio'|'text'}, enrichment?: { note: string, audio?: string | null }) => {
     const activeCapture = dataForAnalysis || pendingCapture;
-    if (!activeCapture) return;
+    if (!activeCapture && !textInput.trim() && !enrichment?.note && !enrichment?.audio) return;
+    
     setIsAnalyzing(true);
     try {
-      const historyString = scanHistory.slice(0, 3).map(h => `${h.type}: ${h.title}`).join('; ');
-      const data = await analyzeInput(activeCapture.data, activeCapture.type === 'image' ? 'image' : 'audio', activeAnalysisType, {
+      const historyString = scanHistory.slice(0, 3).map(h => `${h.title}`).join('; ');
+      
+      const mediaParts: { data: string, type: 'image' | 'audio' }[] = [];
+      let finalTextInput = textInput;
+
+      // Handle the main captured item
+      if (activeCapture && activeCapture.type !== 'text') {
+        mediaParts.push({ data: activeCapture.data, type: activeCapture.type as 'image' | 'audio' });
+      } else if (activeCapture?.type === 'text') {
+        finalTextInput = activeCapture.data;
+      }
+
+      // Handle enrichment items (audio + note)
+      if (enrichment) {
+        if (enrichment.audio) {
+          mediaParts.push({ data: enrichment.audio, type: 'audio' });
+        }
+        if (enrichment.note) {
+          finalTextInput = enrichment.note;
+        }
+      }
+
+      const data = await analyzeInput(mediaParts, finalTextInput, activeAnalysisType, {
         history: historyString,
-        userNote: userNote
       });
+
       setScanCount(prev => prev + 1);
       setResult(data);
       setScanHistory(prev => [data, ...prev].slice(0, 5));
       setMode('results');
+      setTextInput('');
     } catch (error) {
       console.error(error);
     } finally {
@@ -87,13 +110,11 @@ const App: React.FC = () => {
     if (type === 'image') {
       setPreviewImage(`data:image/jpeg;base64,${input}`);
       setPendingCapture(newCapture);
-      setMode('home'); // Exit camera mode immediately
-      // Auto-analyze images and exit camera mode immediately
-      handleAnalysis(newCapture);
+      setMode('home'); // Show the context overlay on home
     } else {
       setPreviewImage(null);
       setPendingCapture(newCapture);
-      setMode('home'); // Exit audio recorder mode if desired, or keep as is.
+      setMode('home');
     }
   };
 
@@ -143,6 +164,27 @@ const App: React.FC = () => {
         </button>
       </div>
 
+      <div className="bg-surface-variant rounded-m3-xl p-6 mb-8 border border-outline/10 shadow-sm">
+        <h3 className="text-[11px] font-bold text-surface-onVariant uppercase tracking-[0.2em] mb-4">Or describe your problem</h3>
+        <div className="relative">
+          <textarea 
+            value={textInput}
+            onChange={(e) => setTextInput(e.target.value)}
+            placeholder="E.g., My kitchen sink is leaking from the pipe..."
+            className="w-full bg-surface border-0 rounded-m3-lg p-5 pr-14 text-sm font-medium focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-surface-onVariant/40 text-surface-on min-h-[120px] resize-none"
+          />
+          <button 
+            onClick={() => handleAnalysis(undefined)}
+            disabled={!textInput.trim() || isAnalyzing}
+            className={`absolute bottom-3 right-3 p-3 rounded-m3-lg transition-all ${
+              textInput.trim() ? 'bg-primary text-primary-on shadow-lg shadow-primary/20 scale-100' : 'bg-surface-variant text-surface-onVariant/30 scale-90 opacity-0'
+            }`}
+          >
+            <ChevronRight size={24} />
+          </button>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-4 mb-8">
         <button onClick={() => setMode('audio')} className="bg-surface-variant p-6 rounded-m3-xl shadow-sm flex flex-col items-start justify-between h-40 active:scale-[0.98] border border-outline/10">
            <Mic size={24} className="text-tertiary" />
@@ -161,8 +203,7 @@ const App: React.FC = () => {
       {pendingCapture && (
         <CaptureContextOverlay 
           previewImage={previewImage} 
-          inputType={pendingCapture.type}
-          onConfirm={handleAnalysis}
+          onConfirm={(enrichment) => handleAnalysis(undefined, enrichment)}
           onCancel={() => setPendingCapture(null)}
         />
       )}

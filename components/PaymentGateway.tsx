@@ -25,7 +25,7 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
     name: 'Apple Pay',
     description: 'Secure one-touch payment',
     icon: <Apple size={20} />,
-    color: 'bg-surface-on text-surface',
+    color: 'bg-[#0a1917] text-white',
     regions: ['US', 'GB', 'CA', 'AU', 'EU']
   },
   {
@@ -127,7 +127,7 @@ const PaymentGateway: React.FC<PaymentGatewayProps> = ({ amount, onComplete, onC
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-surface-on/30 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all duration-300 font-sans">
+    <div className="fixed inset-0 z-[60] bg-[#0a1917]/30 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all duration-300 font-sans">
       <div className="bg-surface w-full max-w-md rounded-t-m3-xl sm:rounded-m3-xl p-8 animate-slide-in-bottom max-h-[95vh] overflow-y-auto border border-outline/10 shadow-2xl relative">
         
         <div className="flex items-center justify-between mb-8">
